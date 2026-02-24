@@ -1,4 +1,3 @@
-// sum.cpp (paste-replace full file)
 #include <vector>
 #include <thread>
 #include <numeric>
@@ -67,12 +66,8 @@ int main() {
     if (raw.tellp() == 0) raw_header(raw);
     if (sum.tellp() == 0) summary_header(sum);
 
-    // Reference value (also prevents some aggressive optimization assumptions)
     const double ref = (double)N;
 
-    // -------------------------
-    // Serial baseline (FIXED: prevent optimizer deleting the work)
-    // -------------------------
     for (int i = 0; i < warmup; ++i) {
         volatile double tmp = sum_serial(a);
         (void)tmp;
@@ -97,11 +92,7 @@ int main() {
     double base_p95  = p95(t_serial);
     summary_row(sum, workload, "serial", 1, N, base_mean, base_p95, 1.0, 1.0);
 
-    // -------------------------
-    // Threads 1..15 (std::thread + OpenMP)
-    // -------------------------
     for (int T = 1; T <= max_threads; ++T) {
-        // std::thread
         for (int i = 0; i < warmup; ++i) {
             volatile double tmp = sum_threads(a, T);
             (void)tmp;
@@ -126,7 +117,6 @@ int main() {
         double sp = base_mean / m;
         summary_row(sum, workload, "threads", T, N, m, q, sp, sp / T);
 
-        // OpenMP
         for (int i = 0; i < warmup; ++i) {
             volatile double tmp = sum_openmp(a, T);
             (void)tmp;

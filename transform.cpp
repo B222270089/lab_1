@@ -72,12 +72,10 @@ int main() {
     if (raw.tellp() == 0) raw_header(raw);
     if (sum.tellp() == 0) summary_header(sum);
 
-    // reference
     fill_ones(a);
     transform_serial(a);
     double ref = checksum(a);
 
-    // serial baseline
     for (int i = 0; i < warmup; ++i) { fill_ones(a); transform_serial(a); }
     std::vector<double> t_serial;
     t_serial.reserve((size_t)runs);
@@ -95,7 +93,6 @@ int main() {
     summary_row(sum, workload, "serial", 1, N, base_mean, base_p95, 1.0, 1.0);
 
     for (int T = 1; T <= max_threads; ++T) {
-        // threads
         for (int i = 0; i < warmup; ++i) { fill_ones(a); transform_threads(a, T); }
         std::vector<double> times;
         times.reserve((size_t)runs);

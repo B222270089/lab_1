@@ -69,13 +69,12 @@ static void mul_openmp(const std::vector<float>& A, const std::vector<float>& B,
 #endif
 }
 
-// Minimal correctness marker: one stable cell (A and B are all 1.0 => C00 should be n)
 static float c00(const std::vector<float>& C, int n) { return at(C,n,0,0); }
 
 int main() {
     const std::string workload = "matmul";
-    const int n = 300;                 // if your instructor specifies, change here
-    const long long size = 1LL * n * n; // recorded in CSV
+    const int n = 300;                 
+    const long long size = 1LL * n * n;
     const int warmup = 3;
     const int runs = 10;
     const int max_threads = 15;
@@ -89,11 +88,9 @@ int main() {
     if (raw.tellp() == 0) raw_header(raw);
     if (sum.tellp() == 0) summary_header(sum);
 
-    // Reference from serial
     mul_serial(A,B,C,n);
     float ref = c00(C,n);
 
-    // Serial timing (baseline)
     for (int i = 0; i < warmup; ++i) mul_serial(A,B,C,n);
     std::vector<double> t_serial;
     t_serial.reserve((size_t)runs);
@@ -110,7 +107,6 @@ int main() {
     summary_row(sum, workload, "serial", 1, size, base_mean, base_p95, 1.0, 1.0);
 
     for (int T = 1; T <= max_threads; ++T) {
-        // std::thread
         for (int i = 0; i < warmup; ++i) mul_threads(A,B,C,n,T);
         std::vector<double> times;
         times.reserve((size_t)runs);
@@ -127,7 +123,6 @@ int main() {
         double sp = base_mean / m;
         summary_row(sum, workload, "threads", T, size, m, q, sp, sp / T);
 
-        // OpenMP
         for (int i = 0; i < warmup; ++i) mul_openmp(A,B,C,n,T);
         times.clear();
         for (int r = 0; r < runs; ++r) {

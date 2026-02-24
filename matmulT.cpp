@@ -17,14 +17,12 @@ static inline void set(std::vector<float>& M, int n, int i, int j, float v) {
     M[(size_t)i * (size_t)n + (size_t)j] = v;
 }
 
-// Bt[j][i] = B[i][j] (main diagonal transpose)
 static void make_Bt(const std::vector<float>& B, std::vector<float>& Bt, int n) {
     for (int i = 0; i < n; ++i)
         for (int j = 0; j < n; ++j)
             set(Bt, n, j, i, at(B, n, i, j));
 }
 
-// Use Bt[j][k] == B[k][j]
 static void mulT_serial(const std::vector<float>& A, const std::vector<float>& Bt,
                         std::vector<float>& C, int n) {
     for (int i = 0; i < n; ++i)
@@ -99,11 +97,9 @@ int main() {
     if (raw.tellp() == 0) raw_header(raw);
     if (sum.tellp() == 0) summary_header(sum);
 
-    // Reference from serial
     mulT_serial(A,Bt,C,n);
     float ref = c00(C,n);
 
-    // Serial baseline
     for (int i = 0; i < warmup; ++i) mulT_serial(A,Bt,C,n);
     std::vector<double> t_serial;
     t_serial.reserve((size_t)runs);
@@ -120,7 +116,6 @@ int main() {
     summary_row(sum, workload, "serial", 1, size, base_mean, base_p95, 1.0, 1.0);
 
     for (int T = 1; T <= max_threads; ++T) {
-        // std::thread
         for (int i = 0; i < warmup; ++i) mulT_threads(A,Bt,C,n,T);
         std::vector<double> times;
         times.reserve((size_t)runs);
@@ -137,7 +132,6 @@ int main() {
         double sp = base_mean / m;
         summary_row(sum, workload, "threads", T, size, m, q, sp, sp / T);
 
-        // OpenMP
         for (int i = 0; i < warmup; ++i) mulT_openmp(A,Bt,C,n,T);
         times.clear();
         for (int r = 0; r < runs; ++r) {
